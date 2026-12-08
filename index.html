@@ -1,0 +1,213 @@
+
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Весела абетка</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg, #dff6ff, #fff0d9, #f5e4ff);
+  color: #26345c;
+  text-align: center;
+}
+header {
+  background: #6654c9;
+  color: white;
+  padding: 25px 12px;
+}
+h1 { margin: 0 0 10px; font-size: 34px; }
+header p { margin: 0; font-size: 17px; }
+main { max-width: 850px; margin: 25px auto; padding: 12px; }
+.card {
+  background: white;
+  border-radius: 22px;
+  padding: 25px;
+  margin: 18px 0;
+  box-shadow: 0 5px 18px #7772;
+}
+h2 { color: #6654c9; }
+button, select {
+  border: 0;
+  border-radius: 12px;
+  padding: 13px 18px;
+  margin: 7px;
+  font-size: 17px;
+}
+button {
+  background: #6654c9;
+  color: white;
+  cursor: pointer;
+}
+button:hover { background: #4836a5; }
+.answer {
+  background: #e9e5ff;
+  color: #34266f;
+  min-width: 75px;
+  font-size: 23px;
+  font-weight: bold;
+}
+.answer:hover { background: #d2caff; }
+#question { font-size: 25px; font-weight: bold; margin: 22px 0; }
+#feedback { font-size: 20px; font-weight: bold; min-height: 30px; }
+#score { font-size: 20px; color: #23834b; font-weight: bold; }
+.hidden { display: none; }
+footer { padding: 20px; color: #555; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🌈 Весела абетка 🌈</h1>
+  <p>Інтерактивний тренажер з української мови для учнів 1–4 класів</p>
+</header>
+
+<main>
+  <div class="card">
+    <h2>📚 Вітаємо у світі української мови!</h2>
+    <p>Виконуй цікаві завдання, перевіряй свої знання та збирай бали!</p>
+    <label for="level">Обери рівень складності:</label><br>
+    <select id="level">
+      <option value="1">1 клас — Початківець</option>
+      <option value="2">2 клас — Знавець</option>
+      <option value="3">3–4 клас — Майстер слова</option>
+    </select>
+    <br>
+    <button onclick="startGame()">Почати навчання 🚀</button>
+  </div>
+
+  <div class="card hidden" id="game">
+    <p id="progress">Завдання 1</p>
+    <p id="score">Бали: 0</p>
+    <h2 id="category">Впізнай літеру</h2>
+    <div id="question"></div>
+    <div id="answers"></div>
+    <p id="feedback"></p>
+    <button id="next" class="hidden" onclick="nextQuestion()">Наступне завдання ➡️</button>
+  </div>
+
+  <div class="card hidden" id="result">
+    <h2>🏆 Молодець!</h2>
+    <p id="finalScore"></p>
+    <p id="message"></p>
+    <button onclick="startGame()">Грати ще раз 🔄</button>
+  </div>
+</main>
+
+<footer>💛 Навчайся із задоволенням та люби українську мову! 💙</footer>
+
+<script>
+const tasks = {
+1: [
+["Впізнай літеру","Яка літера є голосною?",["А","Б","В"],"А"],
+["Голосні та приголосні","Який звук голосний?",["[а]","[б]","[м]"],"[а]"],
+["Знайди пропущену букву","К_т (тварина)",["І","О","А"],"І"],
+["Перший звук у слові","З якого звука починається слово «мама»?",["[м]","[а]","[о]"],"[м]"],
+["Склади слово","Яке слово можна скласти з букв К, І, Т?",["КІТ","ТІК","КИТА"],"КІТ"]
+],
+2: [
+["Впізнай літеру","Яка літера позначає голосний звук?",["Е","С","Т"],"Е"],
+["Голосні та приголосні","Скільки голосних звуків у слові «школа»?",["2","3","4"],"2"],
+["Знайди пропущену букву","В_сна (пора року)",["Е","И","А"],"Е"],
+["Перший звук у слові","Який перший звук у слові «яблуко»?",["[й]","[а]","[б]"],"[й]"],
+["Склади слово","Обери правильно написане слово:",["ДЖЕРЕЛО","ДЖИРЕЛО","ДЖЕРИЛО"],"ДЖЕРЕЛО"]
+],
+3: [
+["Впізнай літеру","Яка буква завжди позначає два звуки?",["Щ","А","М"],"Щ"],
+["Голосні та приголосні","Скільки голосних звуків у слові «Україна»?",["4","5","6"],"5"],
+["Знайди пропущену букву","К_ниги (множина)",["И","Е","І"],"И"],
+["Перший звук у слові","Який перший звук у слові «щастя»?",["[ш]","[с]","[ч]"],"[ш]"],
+["Склади слово","Яке слово написано правильно?",["БДЖОЛА","БЖДОЛА","БДЖАЛА"],"БДЖОЛА"]
+]
+};
+
+let questions = [];
+let current = 0;
+let points = 0;
+let answered = false;
+
+function startGame() {
+  const level = document.getElementById("level").value;
+  questions = tasks[level];
+  current = 0;
+  points = 0;
+  document.getElementById("result").classList.add("hidden");
+  document.getElementById("game").classList.remove("hidden");
+  showQuestion();
+}
+
+function showQuestion() {
+  answered = false;
+  const task = questions[current];
+  document.getElementById("progress").textContent =
+    "Завдання " + (current + 1) + " із " + questions.length;
+  document.getElementById("score").textContent = "Бали: " + points;
+  document.getElementById("category").textContent = task[0];
+  document.getElementById("question").textContent = task[1];
+  document.getElementById("feedback").textContent = "";
+  document.getElementById("next").classList.add("hidden");
+
+  const answers = document.getElementById("answers");
+  answers.innerHTML = "";
+
+  task[2].forEach(option => {
+    const button = document.createElement("button");
+    button.textContent = option;
+    button.className = "answer";
+    button.onclick = () => checkAnswer(option, button);
+    answers.appendChild(button);
+  });
+}
+
+function checkAnswer(option, button) {
+  if (answered) return;
+  answered = true;
+
+  const correct = questions[current][3];
+  const feedback = document.getElementById("feedback");
+
+  if (option === correct) {
+    points += 10;
+    feedback.textContent = "🎉 Правильно! Чудова робота!";
+    feedback.style.color = "green";
+  } else {
+    feedback.textContent = "😊 Не зовсім правильно. Вірна відповідь: " + correct;
+    feedback.style.color = "#c04444";
+  }
+
+  document.getElementById("score").textContent = "Бали: " + points;
+  document.getElementById("next").classList.remove("hidden");
+}
+
+function nextQuestion() {
+  current++;
+  if (current < questions.length) {
+    showQuestion();
+  } else {
+    finishGame();
+  }
+}
+
+function finishGame() {
+  document.getElementById("game").classList.add("hidden");
+  document.getElementById("result").classList.remove("hidden");
+  document.getElementById("finalScore").textContent =
+    "Твій результат: " + points + " із 50 балів!";
+  
+  let message = "";
+  if (points === 50) {
+    message = "🏆 Чудово! Ти справжній знавець української мови!";
+  } else if (points >= 30) {
+    message = "🌟 Молодець! Ти добре знаєш українську мову!";
+  } else {
+    message = "💪 Гарна спроба! Потренуйся ще та досягни успіху!";
+  }
+  document.getElementById("message").textContent = message;
+}
+</script>
+
+</body>
+</html>
